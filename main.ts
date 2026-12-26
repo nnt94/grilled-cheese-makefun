@@ -26,17 +26,27 @@
 //     brief asks fat on crust + filling; risks reading as
 //     not-a-grilled-cheese. Killed.
 //
-// v1 line (186/200, first commit) below. Known holes to test
-// on re-read: no cheese quantities (a stranger must guess),
-// "pressing lightly" can squeeze molten cheese out, and no
-// endpoint cue beyond colour.
+// v1 line (186/200, first commit): mayo-crust classic.
+// Re-read holes confirmed: no cheese quantities (a stranger
+// must guess the filling), "pressing lightly" can squeeze
+// molten cheese out, mayo-outside is the crowd's trick, and
+// no endpoint beyond colour.
+//
+// Revision 1 changes the mechanism to candidate C, frico
+// skirt: 10g grated cheddar scattered in the pan under the
+// sandwich crisps into a lacy skirt welded to the crust —
+// memorable, visible, and not the mayo/lid motifs. Freed
+// characters buy weighed filling (60g sharp cheddar for
+// bite + 40g Gruyère for melt, both grated so they fuse
+// before the crust over-browns) and asymmetric timing
+// (4 min first side, 3 after flip, pan already hot).
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const MAX_CHARACTERS = 200;
 const LINE =
-  'Spread mayo on two thick sourdough slices, fill with grated sharp cheddar and Gruyère, cook mayo-side down over low heat 4 minutes per side, pressing lightly, until deep gold and molten.';
+  'Coat outsides of 2 thick sourdough slices with mayo, fill with 60g grated sharp cheddar and 40g Gruyère, scatter 10g cheddar under it in pan, cook low 4 min, flip, 3 min, for a lacy frico skirt.';
 
 function validateEntry(text: string): number {
   const count = [...text].length;
