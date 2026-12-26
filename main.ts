@@ -40,13 +40,21 @@
 // bite + 40g Gruyère for melt, both grated so they fuse
 // before the crust over-browns) and asymmetric timing
 // (4 min first side, 3 after flip, pan already hot).
+//
+// Revision 2 fixes rev1's cookability hole: cheddar scattered
+// into a preheated pan scorches before thick sourdough toasts,
+// so the skirt must start in a COLD pan and crisp in sync
+// with the crust. "Thinly" caps the mayo (thick mayo fries
+// greasy and steams), and "till ... crisps" replaces a
+// purpose clause with the visible endpoint a cook checks.
+// Final 196/200; every clause is quantity, timing, or trick.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const MAX_CHARACTERS = 200;
 const LINE =
-  'Coat outsides of 2 thick sourdough slices with mayo, fill with 60g grated sharp cheddar and 40g Gruyère, scatter 10g cheddar under it in pan, cook low 4 min, flip, 3 min, for a lacy frico skirt.';
+  'Mayo outsides of 2 thick sourdough slices thinly, fill 60g grated sharp cheddar + 40g Gruyère, set on 10g cheddar scattered in cold pan, cook low 4 min, flip 3 min, till a lacy frico skirt crisps.';
 
 function validateEntry(text: string): number {
   const count = [...text].length;
