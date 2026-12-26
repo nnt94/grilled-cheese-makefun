@@ -59,6 +59,16 @@
 // "4 min"/"3 min" -> "4min"/"3min". Exactly 200 characters
 // leaves no headroom, which revision 2 addresses.
 //
+// Revision 2 (199/200) fixes hole 5 at equal length: "Mayo
+// thinly" -> "1tbsp mayo" (a measured thin coat for two outer
+// faces; unmeasured mayo is how the crust fries greasy) and
+// "2 thick" -> "two 2cm" (the slice thickness the 4min+3min
+// low timing is calibrated for; a 1cm slice scorches, a 3cm
+// slice insulates the centre). Dropping the space in "1tbsp"
+// brings the line to 199 characters / 200 UTF-8 bytes, so it
+// passes even a byte-counting gate. Final line: every clause
+// is a quantity, a timing, an endpoint, or the trick.
+//
 // Validation is deterministic and self-checking: the sealed
 // gate (1-200 chars, one line, one sentence, no edge or
 // invisible whitespace, no wrapping quotes) plus the brief's
@@ -72,7 +82,7 @@ import { dirname } from 'node:path';
 
 const MAX_CHARACTERS = 200;
 const LINE =
-  'Mayo thinly outside 2 thick sourdough slices, fill 60g grated cheddar + 40g Gruyère, onto 15g grated cheddar in cold nonstick pan, cook low 4min till frico skirt releases, flip 3min till centre oozes.';
+  '1tbsp mayo outside two 2cm sourdough slices, fill 60g grated cheddar + 40g Gruyère, onto 15g grated cheddar in cold nonstick pan, cook low 4min till frico skirt releases, flip 3min till centre oozes.';
 
 const REQUIRED: ReadonlyArray<readonly [string, RegExp]> = [
   ['bread', /sourdough slices/],
