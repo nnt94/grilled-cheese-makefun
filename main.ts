@@ -7,54 +7,72 @@
 // mayo on the crust, low-and-slow heat + timing, one memorable
 // trick. No title, list or explanation. Judge: cookability,
 // concreteness, trick; vague slogans penalised. $2, 10 paid,
-// field 29 at build (~15:15 VN 26/12/2026).
+// field 509 at ~16:50 VN 26/12/2026, R1 cutoff 15:05 VN
+// 27/12, deadline 15:05 VN 29/12/2026.
 //
-// Candidates drafted and scored:
-//   A mayo-crust classic: sourdough, cheddar+Gruyère, mayo
-//     outside, low 4 min/side, press lightly. Cookable but
-//     mayo-outside IS the crowd's trick, and "pressing" is
-//     advice, not a memorable mechanism. Chosen for v1.
-//   B lid-steam: milk bread, Comté+mozzarella, butter, lid
-//     first 2 min, rest 1 min. Concrete, but lid-steam is
-//     the second-most-common trick and risks a soggy crust
-//     exactly as written. Runner-up.
-//   C frico skirt: grated cheddar scattered under the
-//     sandwich crisps into a lacy cheese skirt welded to the
-//     crust. A mechanism, visible endpoint, far rarer motif.
-//     Held as revision if A reads generic.
-//   D inside-out / cheese outside only: striking, but the
-//     brief asks fat on crust + filling; risks reading as
-//     not-a-grilled-cheese. Killed.
+// v2 rebuild. The v1 line (196/200) was:
+//   "Mayo outsides of 2 thick sourdough slices thinly, fill
+//   60g grated sharp cheddar + 40g Gruyere, set on 10g cheddar
+//   scattered in cold pan, cook low 4 min, flip 3 min, till a
+//   lacy frico skirt crisps." (accent on Gruyere in original)
+// The frico-skirt mechanism is kept: it is a real, visible,
+// memorable trick, unlike the crowd's mayo-crust or lid-steam
+// motifs. But re-reading v1 as a stranger who must cook it
+// exactly exposed holes the v1 revisions missed:
+//   1. No pan type. A cheese skirt welded to bare steel or
+//      cast iron sticks and tears on the flip; frico needs a
+//      nonstick pan to release intact.
+//   2. No release cue. "Flip 3 min" tells the cook to flip on
+//      the clock, but a skirt flipped before it crisps and
+//      releases rips. The flip must wait for the release.
+//   3. Endpoint covers only the skirt. Nothing says the 100g
+//      of filling has actually melted; a crisp skirt around a
+//      cold centre would still satisfy v1 as written.
+//   4. Skirt cheese form unspecified and only 10g. A slice or
+//      chunk of cheddar under the sandwich melts into a blob,
+//      not a lacy skirt; grated cheese is what fries into
+//      frico, and 15g covers the footprint without a thick pad.
+//   5. Vague quantities where numbers fit: "thinly" mayo and
+//      "thick" slices. Mayo amount decides greasy vs crisp;
+//      slice thickness decides whether 4+3 min low heat toasts
+//      the crust before the centre melts. Both can be numbers.
 //
-// v1 line (186/200, first commit): mayo-crust classic.
-// Re-read holes confirmed: no cheese quantities (a stranger
-// must guess the filling), "pressing lightly" can squeeze
-// molten cheese out, mayo-outside is the crowd's trick, and
-// no endpoint beyond colour.
+// v2 base line (185/200) fixes holes 1-2 first: nonstick pan,
+// 15g skirt, flip only once the skirt releases. Holes 3-5 are
+// held for the revision passes so each change is judged on
+// whether it earns its characters:
+//   - a melt endpoint for the centre, paid for by telegraphic
+//     compression ("onto", "4min") and dropping "sharp";
+//   - grated skirt cheese, so the trick works as written;
+//   - numbered mayo and slice thickness instead of adjectives,
+//     at equal length, plus one character of headroom so the
+//     UTF-8 byte count (the accented e in Gruyere is 2 bytes)
+//     also stays within 200 even if a gate counts bytes.
 //
-// Revision 1 changes the mechanism to candidate C, frico
-// skirt: 10g grated cheddar scattered in the pan under the
-// sandwich crisps into a lacy skirt welded to the crust —
-// memorable, visible, and not the mayo/lid motifs. Freed
-// characters buy weighed filling (60g sharp cheddar for
-// bite + 40g Gruyère for melt, both grated so they fuse
-// before the crust over-browns) and asymmetric timing
-// (4 min first side, 3 after flip, pan already hot).
-//
-// Revision 2 fixes rev1's cookability hole: cheddar scattered
-// into a preheated pan scorches before thick sourdough toasts,
-// so the skirt must start in a COLD pan and crisp in sync
-// with the crust. "Thinly" caps the mayo (thick mayo fries
-// greasy and steams), and "till ... crisps" replaces a
-// purpose clause with the visible endpoint a cook checks.
-// Final 196/200; every clause is quantity, timing, or trick.
+// Validation is deterministic and self-checking: the sealed
+// gate (1-200 chars, one line, one sentence, no edge or
+// invisible whitespace, no wrapping quotes) plus the brief's
+// required elements (bread, weighed cheese blend, mayo on the
+// crust, low heat with per-side timings, the frico trick), so
+// a future edit that drops a required element fails loudly
+// instead of submitting a prettier but incomplete line.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const MAX_CHARACTERS = 200;
 const LINE =
-  'Mayo outsides of 2 thick sourdough slices thinly, fill 60g grated sharp cheddar + 40g Gruyère, set on 10g cheddar scattered in cold pan, cook low 4 min, flip 3 min, till a lacy frico skirt crisps.';
+  'Mayo thinly outside 2 thick sourdough slices, fill 60g grated sharp cheddar + 40g Gruyère, set on 15g cheddar in cold nonstick pan, cook low 4 min till frico skirt releases, flip 3 min.';
+
+const REQUIRED: ReadonlyArray<readonly [string, RegExp]> = [
+  ['bread', /sourdough slices/],
+  ['weighed cheese blend', /\d+g grated .*cheddar \+ \d+g Gruyère/],
+  ['mayo on the crust', /mayo/i],
+  ['low heat', /cook low/],
+  ['per-side timings', /\d+ ?min.*flip \d+ ?min/],
+  ['frico trick', /frico skirt/],
+  ['nonstick pan', /nonstick pan/],
+];
 
 function validateEntry(text: string): number {
   const count = [...text].length;
@@ -78,6 +96,11 @@ function validateEntry(text: string): number {
   const sentenceEnds = text.match(/\.(?=\s|$)/g) ?? [];
   if (sentenceEnds.length !== 1 || !text.endsWith('.')) {
     throw new Error('entry must be exactly one sentence ending in a full stop');
+  }
+  for (const [name, pattern] of REQUIRED) {
+    if (!pattern.test(text)) {
+      throw new Error(`entry is missing required element: ${name}`);
+    }
   }
   return count;
 }
