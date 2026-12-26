@@ -1,0 +1,77 @@
+// Entry for make.fun: "One-Line Recipe for the Perfect Grilled
+// Cheese Sandwich" (slug
+// u-zbgdsb-one-line-recipe-for-the-perfect-grilled-7f00ba6b).
+// Spec verified from this competition's own kit: exactly one
+// line, one sentence, 200 characters or fewer, a recipe a
+// stranger could cook exactly: bread, cheese/blend, butter or
+// mayo on the crust, low-and-slow heat + timing, one memorable
+// trick. No title, list or explanation. Judge: cookability,
+// concreteness, trick; vague slogans penalised. $2, 10 paid,
+// field 29 at build (~15:15 VN 26/12/2026).
+//
+// Candidates drafted and scored:
+//   A mayo-crust classic: sourdough, cheddar+Gruyère, mayo
+//     outside, low 4 min/side, press lightly. Cookable but
+//     mayo-outside IS the crowd's trick, and "pressing" is
+//     advice, not a memorable mechanism. Chosen for v1.
+//   B lid-steam: milk bread, Comté+mozzarella, butter, lid
+//     first 2 min, rest 1 min. Concrete, but lid-steam is
+//     the second-most-common trick and risks a soggy crust
+//     exactly as written. Runner-up.
+//   C frico skirt: grated cheddar scattered under the
+//     sandwich crisps into a lacy cheese skirt welded to the
+//     crust. A mechanism, visible endpoint, far rarer motif.
+//     Held as revision if A reads generic.
+//   D inside-out / cheese outside only: striking, but the
+//     brief asks fat on crust + filling; risks reading as
+//     not-a-grilled-cheese. Killed.
+//
+// v1 line (186/200, first commit) below. Known holes to test
+// on re-read: no cheese quantities (a stranger must guess),
+// "pressing lightly" can squeeze molten cheese out, and no
+// endpoint cue beyond colour.
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+const MAX_CHARACTERS = 200;
+const LINE =
+  'Spread mayo on two thick sourdough slices, fill with grated sharp cheddar and Gruyère, cook mayo-side down over low heat 4 minutes per side, pressing lightly, until deep gold and molten.';
+
+function validateEntry(text: string): number {
+  const count = [...text].length;
+  if (count < 1 || count > MAX_CHARACTERS) {
+    throw new Error(`entry must be 1-${MAX_CHARACTERS} characters, got ${count}`);
+  }
+  if (text.trim() !== text || text.trim().length === 0) {
+    throw new Error('entry must not be only whitespace or carry edge whitespace');
+  }
+  if (/[\n\r]/.test(text)) throw new Error('entry must be a single line');
+  if (text.startsWith('"') || text.startsWith("'")) {
+    throw new Error('entry must not be wrapped in quotation marks');
+  }
+  if (/ {2,}/.test(text)) throw new Error('entry must not contain consecutive spaces');
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(text)) {
+    throw new Error('entry must not contain control characters');
+  }
+  if (/[\u00a0\u200b-\u200d\ufeff]/.test(text)) {
+    throw new Error('entry must not contain invisible whitespace');
+  }
+  const sentenceEnds = text.match(/\.(?=\s|$)/g) ?? [];
+  if (sentenceEnds.length !== 1 || !text.endsWith('.')) {
+    throw new Error('entry must be exactly one sentence ending in a full stop');
+  }
+  return count;
+}
+
+const count = validateEntry(LINE);
+const outPath = process.env.ENTRY_OUT ?? '/output/entry.txt';
+mkdirSync(dirname(outPath), { recursive: true });
+writeFileSync(outPath, LINE + '\n', 'utf8');
+const written = readFileSync(outPath, 'utf8');
+if (written !== LINE + '\n') {
+  throw new Error(`read-back mismatch at ${outPath}: ${JSON.stringify(written)}`);
+}
+validateEntry(written.replace(/\n$/, ''));
+console.log(LINE);
+console.log(`(${count}/${MAX_CHARACTERS} characters, 1 line, 1 sentence)`);
