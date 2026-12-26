@@ -49,6 +49,16 @@
 //     UTF-8 byte count (the accented e in Gruyere is 2 bytes)
 //     also stays within 200 even if a gate counts bytes.
 //
+// Revision 1 (200/200) fixes holes 3-4: "till centre oozes"
+// gives the filling its own melt endpoint, so the clock alone
+// cannot pass a cold centre, and the skirt cheese is now
+// "15g grated cheddar" -- grated is the form that fries into a
+// lacy skirt, a slice would blob. Paid for by dropping "sharp"
+// (flavour preference, not cookability), "set on" -> "onto"
+// (the cheese is still unambiguously under the sandwich), and
+// "4 min"/"3 min" -> "4min"/"3min". Exactly 200 characters
+// leaves no headroom, which revision 2 addresses.
+//
 // Validation is deterministic and self-checking: the sealed
 // gate (1-200 chars, one line, one sentence, no edge or
 // invisible whitespace, no wrapping quotes) plus the brief's
@@ -62,7 +72,7 @@ import { dirname } from 'node:path';
 
 const MAX_CHARACTERS = 200;
 const LINE =
-  'Mayo thinly outside 2 thick sourdough slices, fill 60g grated sharp cheddar + 40g Gruyère, set on 15g cheddar in cold nonstick pan, cook low 4 min till frico skirt releases, flip 3 min.';
+  'Mayo thinly outside 2 thick sourdough slices, fill 60g grated cheddar + 40g Gruyère, onto 15g grated cheddar in cold nonstick pan, cook low 4min till frico skirt releases, flip 3min till centre oozes.';
 
 const REQUIRED: ReadonlyArray<readonly [string, RegExp]> = [
   ['bread', /sourdough slices/],
